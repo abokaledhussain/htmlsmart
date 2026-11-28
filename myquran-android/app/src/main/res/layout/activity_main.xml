@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="#FFF4F9F2">
+
+    <!-- المصحف: صفحات متتالية بالتمرير -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:overScrollMode="never"
+        android:visibility="invisible" />
+
+    <TextView
+        android:id="@+id/loadingText"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:text="جارٍ تحميل المصحف…"
+        android:textColor="#FF2E6B4A"
+        android:textSize="16sp" />
+
+    <!-- الشريط العلوي: يظهر بالضغط على الشاشة ويختفي عند الضغط مرة أخرى -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="#FF8FBFA0"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/indexBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_index_gold"
+            android:drawableStart="@drawable/ic_list"
+            android:drawablePadding="6dp"
+            android:minHeight="0dp"
+            android:minWidth="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:text="الفهرس"
+            android:textAllCaps="false"
+            android:textColor="#FF2B2110"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/juzText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:text="الجزء ١"
+            android:textColor="#FFE8E8E8"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/titleText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:text="سورة الفاتحة"
+            android:textColor="#FFFFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/spreadBtn"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@null"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:text="📖"
+            android:textAllCaps="false"
+            android:textSize="18sp" />
+
+        <ImageButton
+            android:id="@+id/settingsBtn"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="الإعدادات"
+            android:src="@drawable/ic_settings" />
+        <ImageButton
+            android:id="@+id/searchBtn"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="بحث"
+            android:src="@drawable/ic_search" />
+    </LinearLayout>
+
+    <!-- شريط التمرير التلقائي: يظهر مع الشريط العلوي -->
+    <LinearLayout
+        android:id="@+id/scrollBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="72dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/scrollCloseBtn"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@null"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:text="✕"
+            android:textAllCaps="false"
+            android:textColor="#FFCFE0D6"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/scrollSpeedMinus"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_play_btn"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:text="−"
+            android:textAllCaps="false"
+            android:textColor="#FF2B2110"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/scrollSpeedLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.1"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:textColor="#FFE3C46B"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/scrollSpeedPlus"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_play_btn"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:text="+"
+            android:textAllCaps="false"
+            android:textColor="#FF2B2110"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/scrollPlayBtn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_play_btn"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:text="▶"
+            android:textAllCaps="false"
+            android:textColor="#FF2B2110"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- شريط التلاوة المصغّر: كبسولة عائمة تخفت بعد توقف اللمس -->
+    <LinearLayout
+        android:id="@+id/audioBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:paddingTop="5dp"
+        android:paddingBottom="5dp"
+        android:visibility="gone">
+
+        <Button
+            android:id="@+id/closeAudioBtn"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@null"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:text="✕"
+            android:textAllCaps="false"
+            android:textColor="#FFCFE0D6"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/nextAyahBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_pill_btn"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="التالية"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFFFF"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/playBtn"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_play_btn"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:text="▶"
+            android:textAllCaps="false"
+            android:textColor="#FF2B2110"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/prevAyahBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_pill_btn"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="السابقة"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFFFF"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/audioLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="150dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="6dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textColor="#FFFFFFFF"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+</FrameLayout>
