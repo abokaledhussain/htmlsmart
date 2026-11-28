@@ -124,18 +124,48 @@
     return { canvas: canvas, hits: hits };
   }
 
+  /* نجمة الحزب أو الربع على اللوحة: نفس الشكل المعتمد في الصفحة المكتوبة */
+  function drawMarkStar(c, cx, cy, mark) {
+    var r = QuranMarks.radiusOf(mark);
+    var f = r / 19.5;
+    c.beginPath();
+    QuranMarks.starPoints.split(' ').forEach(function (pt, i) {
+      var xy = pt.split(',');
+      var px = cx + (+xy[0] - 20) * f, py = cy + (+xy[1] - 20) * f;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    });
+    c.closePath();
+    c.fillStyle = '#C9A24A';
+    c.fill();
+    c.strokeStyle = '#8A6A22';
+    c.lineWidth = 0.8;
+    c.stroke();
+  }
+
+  /* تسمية الحزب أو الربع في الهامش الأيمن للسطر، سطرين: النوع ثم الرقم */
+  function drawMarkLabel(c, mx, cy, mark) {
+    var L = QuranMarks.labelOf(mark);
+    c.font = 'bold 9px system-ui';
+    c.fillStyle = '#8A6A22';
+    c.textAlign = 'center';
+    c.textBaseline = 'alphabetic';
+    c.fillText(L.kind, mx, cy - 1);
+    c.fillText(L.number, mx, cy + 10);
+  }
+
   /* رسم أسطر صفحة واحدة في إحداثيات الصفحة (قبل المقياس)، مع تسجيل مواضع الآيات */
   function drawColumn(c, p, colW, opts, hits, left, top, s) {
     var res = p.res;
     var pad = Layout.PAD;
-    var avail = colW - 2 * pad;
+    var avail = colW - 2 * pad - Layout.GUTTER;
     res.rows.forEach(function (row, ri) {
       var size = res.size * row.scale;
       var y = ri * p.lineH;
       c.font = size + 'px "' + QuranData.familyOf(row.tokens[0] ? row.tokens[0].font : '') + '"';
       var widths = row.tokens.map(function (t) {
         c.font = size + 'px "' + QuranData.familyOf(t.font) + '"';
-        return c.measureText(t.glyph).width;
+        var mw = c.measureText(t.glyph).width;
+        return t.mark ? mw + QuranMarks.gapOf(t.mark) : mw;
       });
       var natural = widths.reduce(function (a, b) { return a + b; }, 0);
       var spread = Layout.spreadOf(row, res.size, res.avail);
@@ -143,7 +173,7 @@
       var gap = spread && n > 1 ? (avail - natural) / (n - 1) : 0;
       var total = natural + gap * Math.max(0, n - 1);
       /* الكلمات من اليمين إلى اليسار، فنبدأ من الحافة اليمنى للسطر الموسّط */
-      var x = spread ? colW - pad : colW - pad - (avail - total) / 2;
+      var x = spread ? colW - Layout.GUTTER - pad : colW - Layout.GUTTER - pad - (avail - total) / 2;
       row.tokens.forEach(function (t, i) {
         var w = widths[i];
         var left0 = x - w;
@@ -159,6 +189,11 @@
         }
         c.fillStyle = playing ? PLAYING_COLOR : (t.type === 'w' ? wordColor(t, opts.tajweed, opts.ink) : opts.ink);
         c.fillText(t.glyph, left0, y + p.lineH * 0.8);
+        if (t.mark) {
+          /* النجمة في الفراغ قبل الكلمة، والتسمية في الهامش الأيمن للسطر */
+          drawMarkStar(c, x - QuranMarks.gapOf(t.mark) / 2, y + p.lineH / 2, t.mark);
+          drawMarkLabel(c, colW - Layout.GUTTER / 2, y + p.lineH / 2, t.mark);
+        }
         if (isAyah) {
           hits.push({
             x: left + left0 * s, y: top + y * s, w: w * s, h: p.lineH * s,

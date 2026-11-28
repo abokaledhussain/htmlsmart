@@ -1,6 +1,7 @@
 /* تخطيط أسطر الصفحة كما في QuranPageView.kt: ملء العرض، واللف، والتصغير الطفيف، والتوزيع */
 (function () {
   var PAD = 8;                 /* الحافة الداخلية بالبكسل */
+  var GUTTER = 50;             /* الهامش الأيمن المحجوز لتسمية الحزب والربع (بالبكسل) */
   var SPREAD_CAP_EM = 0.12;    /* أقصى مسافة إضافية بين كلمتين في السطر الملفوف */
   var FIT_TOLERANCE = 0.05;    /* أقصى تجاوز يُعالج بالتصغير بدل النزول */
   var ctx = document.createElement('canvas').getContext('2d');
@@ -8,6 +9,12 @@
   function measure(glyph, font, size) {
     ctx.font = size + 'px "' + QuranData.familyOf(font) + '"';
     return ctx.measureText(glyph).width;
+  }
+
+  /* عرض الرمز، ومعه فراغ نجمة الحزب أو الربع إن كان الرمز يبدأ آية تبدأ ربعًا أو حزبًا */
+  function tokenWidth(t, size) {
+    var w = measure(t.glyph, t.font, size);
+    return t.mark ? w + QuranMarks.gapOf(t.mark) : w;
   }
 
   function sum(arr) {
@@ -76,10 +83,10 @@
 
   /* يحسب الأسطر: fitPx حجم الملء، وrows الأسطر بعد اللف */
   function computeRows(page, width, sizeScale) {
-    var avail = width - 2 * PAD;
+    var avail = width - 2 * PAD - GUTTER;
     var maxW = 0;
     page.lines.forEach(function (tokens) {
-      var w = sum(tokens.map(function (t) { return measure(t.glyph, t.font, 100); }));
+      var w = sum(tokens.map(function (t) { return tokenWidth(t, 100); }));
       if (w > maxW) maxW = w;
     });
     var fitPx = maxW > 0 ? avail * 100 / maxW : 0;
@@ -88,7 +95,7 @@
     if (!(avail > 0) || size <= 0) return { fitPx: fitPx, size: size, rows: rows };
 
     page.lines.forEach(function (tokens) {
-      var widths = tokens.map(function (t) { return measure(t.glyph, t.font, size); });
+      var widths = tokens.map(function (t) { return tokenWidth(t, size); });
       var natural = sum(widths);
       if (natural <= avail) {
         rows.push({ tokens: tokens, widths: widths, scale: 1, wrapped: false });
@@ -129,10 +136,10 @@
   function spreadOf(row, size, avail) {
     var n = row.tokens.length;
     if (!row.wrapped || n < 2) return false;
-    var natural = sum(row.tokens.map(function (t) { return measure(t.glyph, t.font, size); }));
+    var natural = sum(row.tokens.map(function (t) { return tokenWidth(t, size); }));
     var extra = (avail - natural) / (n - 1);
     return extra > 0 && extra <= SPREAD_CAP_EM * size;
   }
 
-  window.Layout = { PAD: PAD, computeRows: computeRows, spreadOf: spreadOf, measure: measure };
+  window.Layout = { PAD: PAD, GUTTER: GUTTER, computeRows: computeRows, spreadOf: spreadOf, measure: measure, tokenWidth: tokenWidth };
 })();

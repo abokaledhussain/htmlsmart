@@ -94,6 +94,23 @@
     });
   }
 
+  /* نجمة الحزب أو الربع داخل السطر، بعرض الفراغ الذي حجزه التخطيط */
+  function markStar(mark) {
+    var el = Util.el('span', 'mstar');
+    el.style.width = QuranMarks.gapOf(mark) + 'px';
+    el.innerHTML = QuranMarks.starSvg(mark);
+    return el;
+  }
+
+  /* تسمية الحزب أو الربع في الهامش الأيمن للسطر */
+  function markLabel(mark) {
+    var L = QuranMarks.labelOf(mark);
+    var el = Util.el('div', 'mlabel');
+    el.appendChild(Util.el('span', 'mkind', L.kind));
+    el.appendChild(Util.el('span', 'mnum', L.number));
+    return el;
+  }
+
   function draw(n, page, sec, key) {
     var topBefore = sec.getBoundingClientRect().top;
     var heightBefore = sec.offsetHeight;
@@ -120,6 +137,8 @@
       }
       line.style.justifyContent = Layout.spreadOf(row, result.size, result.avail) ? 'space-between' : 'center';
       row.tokens.forEach(function (t) {
+        /* النجمة داخل السطر قبل الكلمة التي تبدأ الربع أو الحزب، بعد نهاية الآية السابقة */
+        if (t.mark) line.appendChild(markStar(t.mark));
         var span = Util.el('span', 'tok');
         span.textContent = t.glyph;
         span.style.fontFamily = '"' + QuranData.familyOf(t.font) + '"';
@@ -138,6 +157,8 @@
         }
         line.appendChild(span);
       });
+      /* التسمية (ربع الحزب / الحزب ورقمه) في الهامش الأيمن للسطر */
+      row.tokens.forEach(function (t) { if (t.mark) line.appendChild(markLabel(t.mark)); });
       body.appendChild(line);
     });
     sec.appendChild(body);

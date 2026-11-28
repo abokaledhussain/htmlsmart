@@ -22,11 +22,20 @@
     var idx = 0;
     for (n = 1; n <= LAST_PAGE; n++) {
       var p = raw.pages[String(n)];
+      /* أول كلمة من كل آية في الصفحة تحمل علامة الحزب أو الربع إن بدأ بها */
+      var seenAyah = new Set();
       var lines = p.lines.map(function (line) {
         return line.t.map(function (it) {
           var type = it[0];
           var tok = { type: type, glyph: it[1], font: it[2], ayah: it[3], text: it[4], surah: it[5] || 0, spans: [] };
           if (type === 'w') { tok.spans = spans[idx++] || []; }
+          if (type === 'w') {
+            var mk = tok.surah * 1000 + tok.ayah;
+            if (!seenAyah.has(mk)) {
+              seenAyah.add(mk);
+              if (window.QuranMarks && QuranMarks.byKey.has(mk)) tok.mark = QuranMarks.byKey.get(mk);
+            }
+          }
           if (type === 'w' || type === 'e') {
             var s = tok.surah;
             if (s >= 1 && s <= 114 && tok.ayah > 0) {
