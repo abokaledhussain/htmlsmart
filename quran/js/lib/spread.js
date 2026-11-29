@@ -142,15 +142,18 @@
     c.stroke();
   }
 
-  /* تسمية الحزب أو الربع في الهامش الأيمن للسطر، سطرين: النوع ثم الرقم */
+  /* تسمية الحزب أو الربع في الهامش الأيمن للسطر، كلمة تحت أخرى والرقم في آخرها */
   function drawMarkLabel(c, mx, cy, mark) {
     var L = QuranMarks.labelOf(mark);
-    c.font = 'bold 9px system-ui';
+    var lines = L.words.concat([L.number]);
+    var step = 10;
+    c.font = 'bold 8px system-ui';
     c.fillStyle = '#8A6A22';
     c.textAlign = 'center';
-    c.textBaseline = 'alphabetic';
-    c.fillText(L.kind, mx, cy - 1);
-    c.fillText(L.number, mx, cy + 10);
+    c.textBaseline = 'middle';
+    lines.forEach(function (s, i) {
+      c.fillText(s, mx, cy + (i - (lines.length - 1) / 2) * step);
+    });
   }
 
   /* رسم أسطر صفحة واحدة في إحداثيات الصفحة (قبل المقياس)، مع تسجيل مواضع الآيات */

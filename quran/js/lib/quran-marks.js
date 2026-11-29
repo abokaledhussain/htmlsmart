@@ -10,14 +10,15 @@
     var p = it.split(',');
     byKey.set(+p[0] * 1000 + +p[1], +p[2]);
   });
-  var KINDS = { 1: 'الحزب', 2: 'ربع الحزب', 3: 'نصف الحزب', 4: 'ثلاثة أرباع' };
+  var KIND_WORDS = { 1: ['الحزب'], 2: ['ربع', 'الحزب'], 3: ['نصف', 'الحزب'], 4: ['ثلاثة', 'أرباع', 'الحزب'] };
   var GAP_PAD = 3;              /* مسافة صغيرة من كل جهة للنجمة */
 
   function kindOf(mark) { return mark % 10; }
   function radiusOf(mark) { return kindOf(mark) === 1 ? 7 : 5; }
   /* الفراغ الذي تحتله النجمة قبل الكلمة بالبكسل */
   function gapOf(mark) { return radiusOf(mark) * 2 + GAP_PAD * 2; }
-  function labelOf(mark) { return { kind: KINDS[kindOf(mark)], number: Util.digits(Math.floor(mark / 10)) }; }
+  /* التسمية كلمة تحت أخرى، والرقم في آخرها (مثل: نصف / الحزب / ٣٨) */
+  function labelOf(mark) { return { words: KIND_WORDS[kindOf(mark)], number: Util.digits(Math.floor(mark / 10)) }; }
   /* نجمة ثمانية كما في الشكل المعتمد، بدون رقم، في صندوق مربع بطول قطرها */
   function starSvg(mark) {
     var r = radiusOf(mark) * 2;

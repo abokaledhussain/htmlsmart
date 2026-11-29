@@ -106,7 +106,7 @@
   function markLabel(mark) {
     var L = QuranMarks.labelOf(mark);
     var el = Util.el('div', 'mlabel');
-    el.appendChild(Util.el('span', 'mkind', L.kind));
+    L.words.forEach(function (w) { el.appendChild(Util.el('span', 'mkind', w)); });
     el.appendChild(Util.el('span', 'mnum', L.number));
     return el;
   }
