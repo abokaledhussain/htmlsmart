@@ -194,7 +194,7 @@ class QuranPageView @JvmOverloads constructor(
         private val MARK_LABEL = Color.parseColor("#8A6A22")
 
         /** عرض الهامش المحجوز يمين السطر للتسمية، وأبعاد النجوم والمسافات والخط بالدِّيب */
-        private const val MARK_GUTTER_DP = 50f
+        private const val MARK_GUTTER_DP = 30f
         private const val HIZB_RADIUS_DP = 7f
         private const val QUARTER_RADIUS_DP = 5f
         private const val MARK_SPACING_DP = 3f
@@ -369,19 +369,22 @@ class QuranPageView @JvmOverloads constructor(
         canvas.drawPath(starPath(cx, cy, r), markerEdge)
     }
 
-    /** التسمية في الهامش الأيمن: نوع العلامة في سطر، ورقم الحزب في السطر الذي تحته */
+    /** التسمية في الهامش الأيمن، كل كلمة في سطر تحت الأخرى، والرقم في آخرها (مثل: نصف / الحزب / ٣٨) */
     private fun drawMarkerLabel(canvas: Canvas, cx: Float, cy: Float, mark: Int) {
-        val kind = when (markKind(mark)) {
-            1 -> "الحزب"
-            2 -> "ربع الحزب"
-            3 -> "نصف الحزب"
-            else -> "ثلاثة أرباع"
+        val words = when (markKind(mark)) {
+            1 -> listOf("الحزب")
+            2 -> listOf("ربع", "الحزب")
+            3 -> listOf("نصف", "الحزب")
+            else -> listOf("ثلاثة", "أرباع", "الحزب")
         }
+        val lines = words + QuranData.arabicDigits(mark / 10)
         markerLabel.textSize = dp(LABEL_TEXT_DP)
         val fm = markerLabel.fontMetrics
         val mid = cy - (fm.ascent + fm.descent) / 2f
-        canvas.drawText(kind, cx, mid - dp(LABEL_LINE_DP) / 2f, markerLabel)
-        canvas.drawText(QuranData.arabicDigits(mark / 10), cx, mid + dp(LABEL_LINE_DP) / 2f, markerLabel)
+        val step = dp(LABEL_LINE_DP)
+        lines.forEachIndexed { i, s ->
+            canvas.drawText(s, cx, mid + (i - (lines.size - 1) / 2f) * step, markerLabel)
+        }
     }
 
     private fun drawLine(canvas: Canvas, line: QuranLine, top: Float, w: Float) {
