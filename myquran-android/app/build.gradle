@@ -12,8 +12,8 @@ android {
         applicationId = 'com.hussain.myquran'
         minSdk = 24
         targetSdk = 34
-        versionCode = 80
-        versionName = '1.49.17'
+        versionCode = 81
+        versionName = '1.49.18'
     }
 
     buildTypes {

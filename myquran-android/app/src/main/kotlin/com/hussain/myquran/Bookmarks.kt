@@ -20,23 +20,20 @@ object Bookmarks {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(FontScale.PREFS, Context.MODE_PRIVATE)
 
-    /** كل العلامات، الأحدث أولًا */
+    /** العلامة الحالية: علامة واحدة فقط، وهي الأحدث إن بقيت علامات قديمة محفوظة */
     fun all(ctx: Context): List<Mark> {
         val raw = prefs(ctx).getString(KEY, null) ?: return emptyList()
         return try {
-            parseArray(JSONArray(raw)).sortedByDescending { it.time }
+            parseArray(JSONArray(raw)).sortedByDescending { it.time }.take(1)
         } catch (e: Exception) {
             emptyList()
         }
     }
 
-    /** يضيف علامة لآية؛ يعيد false إذا كانت الآية محفوظة مسبقًا */
+    /** يحفظ علامة واحدة فقط: العلامة الجديدة تستبدل القديمة؛ يعيد false إذا كانت هي نفسها محفوظة */
     fun add(ctx: Context, surah: Int, ayah: Int, page: Int): Boolean {
-        val current = all(ctx)
-        if (current.any { it.surah == surah && it.ayah == ayah }) return false
-        val list = current.toMutableList()
-        list.add(Mark(surah, ayah, page, System.currentTimeMillis()))
-        save(ctx, list)
+        if (all(ctx).any { it.surah == surah && it.ayah == ayah }) return false
+        save(ctx, listOf(Mark(surah, ayah, page, System.currentTimeMillis())))
         return true
     }
 
@@ -64,7 +61,7 @@ object Bookmarks {
         return root.toString(2)
     }
 
-    /** يدمج العلامات من نسخة احتياطية، ويتخطى المكرر، ولا يحذف أي علامة حالية */
+    /** يستعيد من النسخة الاحتياطية أحدث علامة فقط، لأن التطبيق يحفظ علامة واحدة */
     fun importJson(ctx: Context, raw: String): ImportResult {
         val root = try {
             JSONObject(raw)
@@ -79,15 +76,13 @@ object Bookmarks {
         } catch (e: Exception) {
             return ImportResult(0, "محتوى الملف غير صالح.")
         }
-        val list = all(ctx).toMutableList()
-        var added = 0
-        for (m in incoming) {
-            if (list.any { it.surah == m.surah && it.ayah == m.ayah }) continue
-            list.add(m)
-            added++
-        }
-        save(ctx, list)
-        return ImportResult(added, null)
+        val current = all(ctx).firstOrNull()
+        val newest = (listOfNotNull(current) + incoming).maxByOrNull { it.time }
+        val isNew = newest != null && incoming.any {
+            it.time == newest.time && it.surah == newest.surah && it.ayah == newest.ayah
+        } && !(current != null && current.time == newest!!.time && current.surah == newest.surah && current.ayah == newest.ayah)
+        save(ctx, listOfNotNull(newest))
+        return ImportResult(if (isNew) 1 else 0, null)
     }
 
     private fun parseArray(arr: JSONArray): List<Mark> = (0 until arr.length()).mapNotNull { i ->
