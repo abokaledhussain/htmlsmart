@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MyQuran" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#FF8FBFA0</item>
+        <item name="android:windowBackground">#FFF4F9F2</item>
+    </style>
+</resources>
